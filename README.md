@@ -84,9 +84,9 @@ Controller VBus goes to the 2-way screw terminal, and the board is powered from 
 
 ![Oventrop RQ-B to Ahaon V2](images/SolBus_Ahaon_V2_Oventrop_wiring.png)
 
-The same works with the VBus board and an ESP32-S3 (here a PoE-powered Waveshare ESP32-S3-ETH):
+The same with the VBus board and a standard ESP32:
 
-![Oventrop RQ-B to VBus board and ESP32-S3](images/SolBus_Oventrop_RQ-B_ESP32-S3_wiring.png)
+![Oventrop RQ-B to VBus board and ESP32](images/SolBus_Oventrop_RQ-B_ESP32_wiring.png)
 
 **Using an ESP32-S3?** Any free GPIO works for RX. Avoid these:
 - GPIO0, 3, 45, 46 (strapping pins)
