@@ -1,0 +1,79 @@
+# Resol DeltaSol BS/2 HE -> Home Assistant (custom decoding, TESTED)
+# Also sold as: Joule and other rebadges of the BS/2 HE.
+# This is the config the SolBus boards were developed and tested on.
+# The byte offsets are specific to the BS/2 HE (VBus address 0x4720).
+
+esphome:
+  name: deltasol-bs2he
+  friendly_name: DeltaSol BS2 HE
+
+esp32:
+  variant: esp32
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG     # set to VERBOSE to see raw VBus packets, then back to DEBUG
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# --- VBus reader: SolBus board / kit (ESP32 WROOM-32) ---
+# Board J5: VCC -> 3V3, DATA -> GPIO16, GND -> GND
+# Board U8 -> controller VBus terminals (either way round)
+# Do NOT connect the ESP32 GND to the controller GND.
+uart:
+  id: vbus_uart
+  rx_pin: GPIO16       # bare board / kit: NOT inverted
+  baud_rate: 9600
+
+vbus:
+  uart_id: vbus_uart
+
+sensor:
+  - platform: vbus
+    model: custom
+    dest: 0x10
+    source: 0x4720
+    command: 0x100
+    sensors:
+      - name: "Collector Temperature"          # S1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        lambda: return (int16_t)(x[4] | (x[5] << 8)) / 10.0;
+        filters:
+          - throttle: 60s
+      - name: "Cylinder Bottom Temperature"    # S2
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        lambda: return (int16_t)(x[6] | (x[7] << 8)) / 10.0;
+        filters:
+          - throttle: 60s
+      - name: "Cylinder Top Temperature"       # S3
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        lambda: return (int16_t)(x[8] | (x[9] << 8)) / 10.0;
+        filters:
+          - throttle: 60s
+      - name: "Solar Pump Operating Hours"
+        unit_of_measurement: "h"
+        state_class: total_increasing
+        accuracy_decimals: 0
+        lambda: return x[28] | (x[29] << 8);
+      - name: "Solar Pump Speed"
+        unit_of_measurement: "%"
+        state_class: measurement
+        accuracy_decimals: 0
+        lambda: return x[16];

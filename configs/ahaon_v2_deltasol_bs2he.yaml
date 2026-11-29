@@ -1,0 +1,85 @@
+# SolBus Ahaon V2 (ESP32-C3, VBus on board) -> Home Assistant
+# TESTED: this is the setup the Ahaon was developed on (DeltaSol BS/2 HE).
+# For another controller, swap the sensor: block for the one in the matching
+# config in this folder (keep the esp32 / logger / uart / status_led parts).
+#
+# Wiring: controller VBus (or Oventrop S-Bus + GND) -> J2 screw terminal, either way
+# round. Power from 5 V USB-C. Nothing else to connect.
+#
+# V2: RX is GPIO3, NOT inverted (V2 re-inverts in hardware).
+# V1 boards only: add "inverted: true" under rx_pin (see README).
+
+esphome:
+  name: ahaon-vbus
+  friendly_name: Ahaon VBus
+
+esp32:
+  variant: esp32c3
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+  hardware_uart: USB_SERIAL_JTAG
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+status_led:
+  pin: GPIO10
+
+uart:
+  id: vbus_uart
+  rx_pin: GPIO3          # Ahaon V2: NOT inverted
+  baud_rate: 9600
+
+vbus:
+  uart_id: vbus_uart
+
+sensor:
+  - platform: vbus
+    model: custom
+    dest: 0x10
+    source: 0x4720
+    command: 0x100
+    sensors:
+      - name: "Collector Temperature"          # S1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        lambda: return (int16_t)(x[4] | (x[5] << 8)) / 10.0;
+        filters:
+          - throttle: 60s
+      - name: "Cylinder Bottom Temperature"    # S2
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        lambda: return (int16_t)(x[6] | (x[7] << 8)) / 10.0;
+        filters:
+          - throttle: 60s
+      - name: "Cylinder Top Temperature"       # S3
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        lambda: return (int16_t)(x[8] | (x[9] << 8)) / 10.0;
+        filters:
+          - throttle: 60s
+      - name: "Solar Pump Operating Hours"
+        unit_of_measurement: "h"
+        state_class: total_increasing
+        accuracy_decimals: 0
+        lambda: return x[28] | (x[29] << 8);
+      - name: "Solar Pump Speed"
+        unit_of_measurement: "%"
+        state_class: measurement
+        accuracy_decimals: 0
+        lambda: return x[16];

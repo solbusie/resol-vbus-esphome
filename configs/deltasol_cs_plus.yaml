@@ -1,0 +1,75 @@
+# Resol DeltaSol CS Plus -> Home Assistant (native ESPHome model)
+# Also sold as: Sonnenkraft SKSC2 / SKSC2 HE, Immergas and other rebadges.
+# Look under the controller cover: the inner label usually names the Resol model.
+# Hardware: SolBus VBus board + ESP32 WROOM-32 (see README for the Ahaon).
+
+esphome:
+  name: deltasol-cs-plus
+  friendly_name: DeltaSol CS Plus
+
+esp32:
+  variant: esp32
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG     # set to VERBOSE to see raw VBus packets, then back to DEBUG
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# --- VBus reader: SolBus board / kit (ESP32 WROOM-32) ---
+# Board J5: VCC -> 3V3, DATA -> GPIO16, GND -> GND
+# Board U8 -> controller VBus terminals (either way round)
+# Do NOT connect the ESP32 GND to the controller GND.
+uart:
+  id: vbus_uart
+  rx_pin: GPIO16       # bare board / kit: NOT inverted
+  baud_rate: 9600
+
+vbus:
+  uart_id: vbus_uart
+
+sensor:
+  - platform: vbus
+    model: deltasol_cs_plus
+    temperature_1:
+      name: "Collector Temperature"        # S1
+    temperature_2:
+      name: "Store Bottom Temperature"     # S2
+    temperature_3:
+      name: "Temperature S3"
+    temperature_4:
+      name: "Temperature S4"
+    temperature_5:
+      name: "Flow Sensor Temperature"      # VFD sensor, if fitted
+    pump_speed_1:
+      name: "Pump Speed R1"
+    pump_speed_2:
+      name: "Pump Speed R2"
+    operating_hours_1:
+      name: "Operating Hours R1"
+    operating_hours_2:
+      name: "Operating Hours R2"
+    heat_quantity:
+      name: "Heat Quantity"                # needs heat metering enabled in the controller menu
+    flow_rate:
+      name: "Flow Rate"                    # needs a VFD flow sensor
+
+binary_sensor:
+  - platform: vbus
+    model: deltasol_cs_plus
+    sensor1_error:
+      name: "Sensor S1 Error"
+    sensor2_error:
+      name: "Sensor S2 Error"
+    sensor3_error:
+      name: "Sensor S3 Error"
+    sensor4_error:
+      name: "Sensor S4 Error"

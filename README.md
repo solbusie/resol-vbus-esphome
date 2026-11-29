@@ -1,0 +1,191 @@
+# Resol VBus → Home Assistant with ESPHome
+
+Read your **Resol / DeltaSol solar thermal controller** or **fresh water station** into Home Assistant using an ESP32 and ESPHome. You can also read rebadged versions sold by Viessmann, Sonnenkraft, Oventrop, Ferroli, Roth, Joule and other brands.
+
+This repository has ready-to-use ESPHome configs, wiring diagrams and notes collected from real installs.
+
+> **Read-only.** These configs only *listen* to the VBus. Nothing is ever written to your controller, and its settings and operation are untouched.
+
+---
+
+## Contents
+
+- [Which controllers work?](#which-controllers-work)
+- [Wiring](#wiring)
+- [Quick start](#quick-start)
+- [Custom configs (unsupported models)](#custom-configs-unsupported-models)
+- [Configs in this repo](#configs-in-this-repo)
+- [Hardware](#hardware)
+- [Troubleshooting](#troubleshooting)
+- [Credits & licence](#credits--licence)
+
+---
+
+## Which controllers work?
+
+Any controller with a **VBus** output can be read. Oventrop calls the same bus **"S-Bus"**.
+
+ESPHome has native support for some models: you pick the model and get named sensors. Everything else uses `model: custom`, where you tell ESPHome which bytes to read.
+
+Not sure what you have? **Look under the controller's terminal cover.** The inner label usually names the real Resol model, even on rebadged units.
+
+| Controller (as badged) | Resol model | ESPHome `model:` | VBus address | Config |
+|---|---|---|---|---|
+| Resol DeltaSol **CS Plus** | CS Plus | `deltasol_cs_plus` | 0x2211 | [deltasol_cs_plus.yaml](configs/deltasol_cs_plus.yaml) ✅ confirmed |
+| **Sonnenkraft SKSC2 / SKSC2 HE** | CS Plus | `deltasol_cs_plus` | 0x2211 | [deltasol_cs_plus.yaml](configs/deltasol_cs_plus.yaml) |
+| Immergas solar controller | CS Plus | `deltasol_cs_plus` | 0x2211 | [deltasol_cs_plus.yaml](configs/deltasol_cs_plus.yaml) |
+| Resol DeltaSol **BS Plus** | BS Plus | `deltasol_bs_plus` | 0x4221 | native: see ESPHome docs |
+| Resol DeltaSol **BS 2009** | BS 2009 | `deltasol_bs_2009` | 0x427B | native: see ESPHome docs |
+| **Ferroli Delta Unit cool** | DeltaSol BS | `deltasol_bs_plus` or `deltasol_bs_2009` | 0x4221 / 0x427B | native: see ESPHome docs |
+| **Dux H3214** | BS 2009 | `deltasol_bs_2009` | 0x427B | native: see ESPHome docs |
+| Resol DeltaSol **BS/2**, COSMO BS/2 | BS/2 | `deltasol_bs2` | 0x4278 | native: see ESPHome docs |
+| Resol DeltaSol **C**, **CS2**, **CS4** | C / CS2 / CS4 | `deltasol_c`, `deltasol_cs2`, `deltasol_cs4` | — | native: see ESPHome docs |
+| Resol DeltaSol **BS/2 HE**, Joule | BS/2 HE | `custom` | 0x4720 | [deltasol_bs2he_custom.yaml](configs/deltasol_bs2he_custom.yaml) ✅ tested |
+| Resol DeltaSol **M**, **Roth B/W Komfort** | M | `custom` | 0x7311 | [custom_template.yaml](configs/custom_template.yaml) |
+| **Oventrop Regtronic RQ-B** (Regumaq X-30 / XZ-30 fresh water stations) | RESOL-made, "S-Bus" | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| Resol DeltaSol **Fresh**, **FriWa** fresh water stations | — | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| Resol DeltaSol **BS/4**, **E**, **SLL**, **SL**, **MX**, **BX** | — | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| Viessmann **Vitosolic 100 / 200** | Resol-made | usually `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| Apricus / Thermann (Australia) | usually BS/4 or SLL | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| Caleffi, Kingspan, Firebird, De Dietrich, Citrin Solar, Wagner, Kioto | various Resol | depends on model | — | check the label under the cover |
+
+**Not VBus, won't work:**
+- Technische Alternative (DL-Bus)
+- Viessmann Vitodens boilers (Optolink)
+- newer PAW FC3.10 fresh water controllers (Modbus)
+
+---
+
+## Wiring
+
+**Only two wires go to the controller:** its VBus terminals (often numbered 9 and 10) or Oventrop's S-Bus + GND. Polarity doesn't matter.
+
+> ⚠️ **Never connect the ESP32's GND to the controller's ground.** The ESPHome docs warn this can damage the controller's VBus output.
+> ⚠️ **Switch the controller off before opening its terminal cover.** The mains terminals are in the same compartment.
+
+### VBus board + ESP32 (WROOM-32)
+
+| Board | ESP32 |
+|---|---|
+| J5 VCC | 3V3 |
+| J5 DATA | GPIO16 (D16) |
+| J5 GND | GND |
+| U8 (2-pin) | → controller VBus, either way round |
+
+![VBus board wiring](images/SolBus_VBus_wiring.png)
+
+### All-in-one board (ESP32-C3, VBus on board)
+
+Controller VBus goes to the 2-way screw terminal, and the board is powered from USB-C. Nothing else to connect.
+
+![Ahaon V2 wiring](images/SolBus_Ahaon_V2_wiring.png)
+
+### Oventrop Regtronic RQ-B
+
+![Oventrop RQ-B to Ahaon V2](images/SolBus_Ahaon_V2_Oventrop_wiring.png)
+
+The same works with the VBus board and an ESP32-S3 (here a PoE-powered Waveshare ESP32-S3-ETH):
+
+![Oventrop RQ-B to VBus board and ESP32-S3](images/SolBus_Oventrop_RQ-B_ESP32-S3_wiring.png)
+
+**Using an ESP32-S3?** Any free GPIO works for RX. Avoid these:
+- GPIO0, 3, 45, 46 (strapping pins)
+- GPIO19/20 (USB)
+- GPIO26–37 (flash/PSRAM)
+- any pins used by an Ethernet chip
+
+---
+
+## Quick start
+
+1. **Flash ESPHome.** Open [web.esphome.io](https://web.esphome.io) in Chrome or Edge, plug in the ESP32, then click **Connect → Prepare for first use** and enter your Wi-Fi. Or use the ESPHome Builder add-on in Home Assistant.
+2. **Adopt the device** in the ESPHome dashboard.
+3. **Edit its config.** Copy the `uart:`, `vbus:`, `sensor:` (and `binary_sensor:`) blocks from the matching file in [`configs/`](configs/) onto the end of the config ESPHome generated. Keep ESPHome's own `api:` encryption key and `wifi:` block.
+4. **Install.** The first time it goes over USB; after that it updates over Wi-Fi.
+5. **Add to Home Assistant.** It's usually discovered automatically under Settings → Devices & services → ESPHome.
+
+Readings appear once a VBus packet arrives. Most controllers send one every second or so.
+
+**Prefer MQTT** (Node-RED, openHAB…)? Replace `api:` with an ESPHome `mqtt:` block pointing at your broker. Each sensor is then published as its own topic.
+
+---
+
+## Custom configs (unsupported models)
+
+1. Flash [`custom_template.yaml`](configs/custom_template.yaml) with `logger: level: VERBOSE`.
+2. Watch the log. The VBus component prints each packet with its **source address**, for example `0x10 <- 0x7311`. That address is your controller's.
+3. Look the address up in the **resol-vbus packet list**: <https://danielwippermann.github.io/resol-vbus/vbus-packets.html>. It lists the byte offset, size and scale for every value.
+4. Write one lambda per value. `x[n]` is payload byte `n`:
+
+```yaml
+# signed 16-bit temperature, little-endian, 0.1 °C
+lambda: return (int16_t)(x[4] | (x[5] << 8)) / 10.0;
+# 8-bit pump speed, %
+lambda: return x[16];
+# 16-bit counter (e.g. operating hours)
+lambda: return x[28] | (x[29] << 8);
+```
+
+5. Compare the readings with the controller's display. When they match, **set the logger back to `DEBUG`**, because VERBOSE floods the log.
+
+Got a new controller working? Please open an issue or pull request with your config so others can use it.
+
+---
+
+## Configs in this repo
+
+| File | For | Status |
+|---|---|---|
+| [`deltasol_bs2he_custom.yaml`](configs/deltasol_bs2he_custom.yaml) | BS/2 HE, Joule | custom, ✅ **tested** |
+| [`deltasol_cs_plus.yaml`](configs/deltasol_cs_plus.yaml) | CS Plus, Sonnenkraft SKSC2 / SKSC2 HE, Immergas | native, ✅ confirmed working by a user |
+| [`ahaon_v2_deltasol_bs2he.yaml`](configs/ahaon_v2_deltasol_bs2he.yaml) | All-in-one ESP32-C3 board (V2) on a BS/2 HE | ✅ **tested** |
+| [`custom_template.yaml`](configs/custom_template.yaml) | Anything else (DeltaSol M, Oventrop RQ-B, DeltaSol Fresh, BS/4…) | template: fill in your controller's values |
+| [`secrets.yaml.example`](configs/secrets.yaml.example) | Wi-Fi secrets template | — |
+
+Only configs confirmed working on real hardware are included here. For other native models (BS Plus, BS 2009, BS/2, C, CS2, CS4), the [ESPHome VBus docs](https://esphome.io/components/vbus/) list the sensor names. Got a new controller working? Please share your config and it'll be added.
+
+---
+
+## Hardware
+
+The interface is a small receive-only VBus-to-UART level shifter:
+- a 1N4148 diode bridge, so polarity doesn't matter
+- an LM339 comparator
+- a 3.3 V output with pull-up
+
+It draws about 1 mA. The output is **not inverted**, so use a plain `rx_pin:` with no `inverted:` option. It is not galvanically isolated, which is why the ground warning above matters.
+
+| Board | ESPHome UART setting |
+|---|---|
+| VBus board / kit + ESP32 WROOM-32 | `rx_pin: GPIO16`, not inverted |
+| All-in-one ESP32-C3 board, **V2** | `rx_pin: GPIO3`, not inverted |
+| All-in-one ESP32-C3 board, **V1** | `rx_pin: {number: GPIO3, inverted: true}` |
+
+**Ready-made boards.** Assembled and tested VBus boards, board + ESP32 kits and the all-in-one ESP32-C3 board ("SolBus Ahaon") are available from the SolBus store, shipped from Ireland (no customs fees for EU buyers):
+- Tindie: <https://www.tindie.com/stores/solbus/>
+- Lectronz: <https://lectronz.com/stores/solbus>
+
+---
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| No readings, log silent | Are the VBus wires on the right terminals? Is DATA on the GPIO in `rx_pin`? Is the ESP32 powered? |
+| Log shows garbage / no valid packets | Check the `inverted` setting for your board (see the Hardware table). |
+| Packets seen, but no sensors update | Wrong `model:` or `source:`. Check the address in the VERBOSE log. |
+| Values wrong or wildly off | Wrong byte offsets in a custom lambda. Check the packet list for your exact model. |
+| Heat quantity stays 0 | Heat metering is off in the controller menu. |
+| Flow rate missing | No VFD flow sensor fitted. |
+
+---
+
+## Credits & licence
+
+- The VBus interface board is based on the open-source **FatBeard** VBus design: <!-- TODO: add link to the FatBeard repository -->
+- ESPHome VBus component: <https://esphome.io/components/vbus/>
+- VBus packet definitions: [resol-vbus](https://github.com/danielwippermann/resol-vbus) by Daniel Wippermann
+
+RESOL, DeltaSol and VBus are trademarks of RESOL – Elektronische Regelungen GmbH. Oventrop, Regtronic and Regumaq are trademarks of Oventrop GmbH & Co. KG. Other brand names are used only to describe compatibility. This project is not affiliated with or endorsed by any of these companies.
+
+Configs and documentation in this repository are released under the [MIT licence](LICENSE).
