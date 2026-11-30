@@ -1,0 +1,74 @@
+# RESOL DeltaSol SLL
+# ESPHome VBus custom sensor configuration
+#
+# Tested with:
+# - ESP8266 NodeMCU v2
+# - RESOL VBus receive-only interface
+# - GPIO13 (RX), 9600 baud
+#   (On the SolBus board + ESP32 WROOM-32, use rx_pin: GPIO16 instead.)
+#
+# VBus message:
+# - 0x2271 -> 0x0010, command 0x0100
+#
+# Available values:
+# - S1-S4: Temperature sensors (Pt1000)
+# - R1: Solar circulation pump output (%)
+#
+# Add your own ESPHome board, Wi-Fi, API and OTA configuration.
+#
+# Contributed by ipkryss (https://github.com/ipkryss). Thank you!
+
+uart:
+  id: resol_uart
+  rx_pin: GPIO13
+  baud_rate: 9600
+
+vbus:
+  uart_id: resol_uart
+
+sensor:
+  - platform: vbus
+    model: custom
+    source: 0x2271
+    dest: 0x0010
+    command: 0x0100
+    sensors:
+      - name: "S1"
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        lambda: |-
+          if (x.size() < 6) return NAN;
+          return (int16_t)((x[5] << 8) | x[4]) * 0.1f;
+      - name: "S2"
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        lambda: |-
+          if (x.size() < 8) return NAN;
+          return (int16_t)((x[7] << 8) | x[6]) * 0.1f;
+      - name: "S3"
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        lambda: |-
+          if (x.size() < 10) return NAN;
+          return (int16_t)((x[9] << 8) | x[8]) * 0.1f;
+      - name: "S4"
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        lambda: |-
+          if (x.size() < 12) return NAN;
+          return (int16_t)((x[11] << 8) | x[10]) * 0.1f;
+      - name: "R1 Pump Speed"
+        unit_of_measurement: "%"
+        state_class: measurement
+        accuracy_decimals: 0
+        lambda: |-
+          if (x.size() < 21) return NAN;
+          return x[20];
