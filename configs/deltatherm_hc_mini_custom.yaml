@@ -18,6 +18,19 @@
 # Operating modes identified through VBus observations:
 # Day, Night, Holiday, Summer
 #
+# Verified:
+# - S1, S2, S3: against the controller's display
+# - R2, R3: by watching the mixing valve motor open and close
+# - Operating mode: Day, Night and Holiday by switching modes manually;
+#   Summer identified from earlier logs (very likely correct)
+# - Flow setpoint: against the controller's display
+# Not verified:
+# - R1: implemented, but the circulation pump isn't wired to the
+#   controller's relay output in the contributor's installation
+#
+# Sensor fault values (888.8 / -888.8 °C, raw 8888 / -8888) are shown as
+# unavailable instead of as a temperature.
+#
 # Add your own ESPHome board, Wi-Fi, API and OTA configuration.
 #
 # Contributed by ipkryss (https://github.com/ipkryss). Thank you!
@@ -45,7 +58,7 @@ sensor:
         lambda: |-
           if (x.size() < 2) return NAN;
           int16_t v = (int16_t)((x[1] << 8) | x[0]);
-          return (v == 8888 || v == -888) ? NAN : v * 0.1f;
+          return (v == 8888 || v == -8888) ? NAN : v * 0.1f;
       - name: "S2 Outdoor"
         unit_of_measurement: "°C"
         device_class: temperature
@@ -54,7 +67,7 @@ sensor:
         lambda: |-
           if (x.size() < 4) return NAN;
           int16_t v = (int16_t)((x[3] << 8) | x[2]);
-          return (v == 8888 || v == -888) ? NAN : v * 0.1f;
+          return (v == 8888 || v == -8888) ? NAN : v * 0.1f;
       - name: "S3"
         unit_of_measurement: "°C"
         device_class: temperature
@@ -63,7 +76,7 @@ sensor:
         lambda: |-
           if (x.size() < 6) return NAN;
           int16_t v = (int16_t)((x[5] << 8) | x[4]);
-          return (v == 8888 || v == -888) ? NAN : v * 0.1f;
+          return (v == 8888 || v == -8888) ? NAN : v * 0.1f;
 
   - platform: vbus
     model: custom
@@ -79,7 +92,7 @@ sensor:
         lambda: |-
           if (x.size() < 2) return NAN;
           int16_t v = (int16_t)((x[1] << 8) | x[0]);
-          return (v == 8888 || v == -888) ? NAN : v * 0.1f;
+          return (v == 8888 || v == -8888) ? NAN : v * 0.1f;
       - id: mode_raw
         internal: true
         lambda: |-
