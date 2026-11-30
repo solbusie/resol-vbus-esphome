@@ -1,0 +1,85 @@
+# Tested controller: Heatsun / RESOL DeltaSol BS/4 V2
+# Board: ESP32, VBus RX connected to GPIO16
+#
+# Uses ESPHome's deltasol_bs_2009 decoder.
+# Verified: S1/S2 temperatures and pump speed.
+# Not independently verified: operating hours counter.
+# Pump running status is derived from reported pump speed.
+#
+# Reads controller data only; does not change DeltaSol settings.
+#
+# Contributed by a SolBus customer. Thank you!
+
+esphome:
+  name: deltasol-vbus
+  friendly_name: "DeltaSol VBus"
+  min_version: 2026.4.0
+  name_add_mac_suffix: false
+
+esp32:
+  variant: esp32
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+uart:
+  id: uart_vbus
+  rx_pin: GPIO16
+  baud_rate: 9600
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+
+vbus:
+  uart_id: uart_vbus
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 30s
+
+  - platform: vbus
+    model: deltasol_bs_2009
+    temperature_1:
+      id: collector_temperature
+      name: "Collector Temperature S1"
+    temperature_2:
+      id: store_temperature
+      name: "Store Temperature S2"
+    pump_speed_1:
+      id: pump_speed
+      name: "Pump Speed"
+    operating_hours_1:
+      name: "Pump Operating Hours"
+
+  - platform: template
+    name: "Temperature Difference S1-S2"
+    unit_of_measurement: "K"
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 10s
+    lambda: |-
+      if (isnan(id(collector_temperature).state) || isnan(id(store_temperature).state)) {
+        return NAN;
+      }
+      return id(collector_temperature).state - id(store_temperature).state;
+
+binary_sensor:
+  - platform: template
+    name: "Pump Running"
+    device_class: running
+    lambda: |-
+      if (isnan(id(pump_speed).state)) {
+        return {};
+      }
+      return id(pump_speed).state > 0;

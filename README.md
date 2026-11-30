@@ -38,15 +38,16 @@ Not sure what you have? **Look under the controller's terminal cover.** The inne
 | Resol DeltaSol **BS 2009** | BS 2009 | `deltasol_bs_2009` | 0x427B | native: see ESPHome docs |
 | **Ferroli Delta Unit cool** | DeltaSol BS | `deltasol_bs_plus` or `deltasol_bs_2009` | 0x4221 / 0x427B | native: see ESPHome docs |
 | **Dux H3214** | BS 2009 | `deltasol_bs_2009` | 0x427B | native: see ESPHome docs |
+| **Heatsun DeltaSol BS/4 V2** | BS/4 V2 | `deltasol_bs_2009` | 0x427B | [deltasol_bs4v2_bs2009.yaml](configs/deltasol_bs4v2_bs2009.yaml) ✅ confirmed |
 | Resol DeltaSol **BS/2**, COSMO BS/2 | BS/2 | `deltasol_bs2` | 0x4278 | native: see ESPHome docs |
 | Resol DeltaSol **C**, **CS2**, **CS4** | C / CS2 / CS4 | `deltasol_c`, `deltasol_cs2`, `deltasol_cs4` | — | native: see ESPHome docs |
 | Resol DeltaSol **BS/2 HE**, Joule | BS/2 HE | `custom` | 0x4720 | [deltasol_bs2he_custom.yaml](configs/deltasol_bs2he_custom.yaml) ✅ tested |
 | Resol DeltaSol **M**, **Roth B/W Komfort** | M | `custom` | 0x7311 | [custom_template.yaml](configs/custom_template.yaml) |
 | **Oventrop Regtronic RQ-B** (Regumaq X-30 / XZ-30 fresh water stations) | RESOL-made, "S-Bus" | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Resol DeltaSol **Fresh**, **FriWa** fresh water stations | — | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
-| Resol DeltaSol **BS/4**, **E**, **SLL**, **SL**, **MX**, **BX** | — | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| Resol DeltaSol **BS/4** (older versions), **E**, **SLL**, **SL**, **MX**, **BX** | — | `custom`, unless the VERBOSE log shows a native address (e.g. 0x427B → `deltasol_bs_2009`) | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Viessmann **Vitosolic 100 / 200** | Resol-made | usually `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
-| Apricus / Thermann (Australia) | usually BS/4 or SLL | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| Apricus / Thermann (Australia) | usually BS/4 or SLL | BS/4 V2: try `deltasol_bs_2009`; otherwise `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Caleffi, Kingspan, Firebird, De Dietrich, Citrin Solar, Wagner, Kioto | various Resol | depends on model | — | check the label under the cover |
 
 **Not VBus, won't work:**
@@ -138,6 +139,7 @@ Got a new controller working? Please open an issue or pull request with your con
 |---|---|---|
 | [`deltasol_bs2he_custom.yaml`](configs/deltasol_bs2he_custom.yaml) | BS/2 HE, Joule | custom, ✅ **tested** |
 | [`deltasol_cs_plus.yaml`](configs/deltasol_cs_plus.yaml) | CS Plus, Sonnenkraft SKSC2 / SKSC2 HE, Immergas | native, ✅ confirmed working by a user |
+| [`deltasol_bs4v2_bs2009.yaml`](configs/deltasol_bs4v2_bs2009.yaml) | Heatsun / RESOL DeltaSol BS/4 V2 (uses the native BS 2009 decoder) | native, ✅ confirmed by a user: S1/S2 and pump speed verified; operating hours not yet independently verified. Adds an S1–S2 temperature difference and a pump-running sensor |
 | [`ahaon_v2_deltasol_bs2he.yaml`](configs/ahaon_v2_deltasol_bs2he.yaml) | All-in-one ESP32-C3 board (V2) on a BS/2 HE | ✅ **tested** |
 | [`custom_template.yaml`](configs/custom_template.yaml) | Anything else (DeltaSol M, Oventrop RQ-B, DeltaSol Fresh, BS/4…) | template: fill in your controller's values |
 | [`secrets.yaml.example`](configs/secrets.yaml.example) | Wi-Fi secrets template | — |
