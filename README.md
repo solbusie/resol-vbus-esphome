@@ -1,6 +1,6 @@
 # Resol VBus → Home Assistant with ESPHome
 
-Read your **Resol / DeltaSol solar thermal controller** or **fresh water station** into Home Assistant using an ESP32 and ESPHome. You can also read rebadged versions sold by Viessmann, Sonnenkraft, Oventrop, Ferroli, Roth, Joule and other brands.
+Read your **Resol / DeltaSol solar thermal controller** or **fresh water station** into Home Assistant using an ESP32 and ESPHome. You can also read rebadged versions sold by Viessmann, Sonnenkraft, Oventrop, Ferroli, Roth, Joule, TechniQ Energy, Oranier and other brands.
 
 This repository has ready-to-use ESPHome configs, wiring diagrams and notes collected from real installs.
 
@@ -34,6 +34,7 @@ Not sure what you have? **Look under the controller's terminal cover.** The inne
 | Resol DeltaSol **CS Plus** | CS Plus | `deltasol_cs_plus` | 0x2211 | [deltasol_cs_plus.yaml](configs/deltasol_cs_plus.yaml) ✅ confirmed |
 | **Sonnenkraft SKSC2 / SKSC2 HE** | CS Plus | `deltasol_cs_plus` | 0x2211 | [deltasol_cs_plus.yaml](configs/deltasol_cs_plus.yaml) |
 | Immergas solar controller | CS Plus | `deltasol_cs_plus` | 0x2211 | [deltasol_cs_plus.yaml](configs/deltasol_cs_plus.yaml) |
+| **TechniQ Energy CS Plus** | CS Plus (confirmed from terminal layout) | `deltasol_cs_plus` | 0x2211 | [deltasol_cs_plus.yaml](configs/deltasol_cs_plus.yaml) |
 | Resol DeltaSol **BS Plus** | BS Plus | `deltasol_bs_plus` | 0x4221 | native: see ESPHome docs |
 | Resol DeltaSol **BS 2009** | BS 2009 | `deltasol_bs_2009` | 0x427B | native: see ESPHome docs |
 | **Ferroli Delta Unit cool** | DeltaSol BS | `deltasol_bs_plus` or `deltasol_bs_2009` | 0x4221 / 0x427B | native: see ESPHome docs |
@@ -47,6 +48,8 @@ Not sure what you have? **Look under the controller's terminal cover.** The inne
 | Resol DeltaSol **Fresh**, **FriWa** fresh water stations | — | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Resol DeltaSol **SLL** | SLL | `custom` | 0x2271 | [deltasol_sll_custom.yaml](configs/deltasol_sll_custom.yaml) ✅ user config (by ipkryss) |
 | Resol **DeltaTherm HC mini** (1st gen, fw v1.01) | HC mini | `custom` | 0x1059 + 0x1140 | [deltatherm_hc_mini_custom.yaml](configs/deltatherm_hc_mini_custom.yaml) ✅ user config (by ipkryss) |
+| Resol **DeltaTherm FK**, **Oranier AquaControl III** (water-bearing wood stoves) | DeltaTherm FK | `custom` | 0x5611 | [custom_template.yaml](configs/custom_template.yaml) |
+| **Conergy DT5** | RESOL-made | `custom` | 0x3271 | [custom_template.yaml](configs/custom_template.yaml) |
 | Resol DeltaSol **BS/4** (older versions), **E**, **SL**, **MX**, **BX** | — | `custom`, unless the VERBOSE log shows a native address (e.g. 0x427B → `deltasol_bs_2009`) | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Viessmann **Vitosolic 100 / 200** | Resol-made | usually `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Apricus / Thermann (Australia) | usually BS/4 or SLL | BS/4 V2: try `deltasol_bs_2009`; otherwise `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
@@ -188,7 +191,7 @@ It draws about 1 mA. The output is **not inverted**, so use a plain `rx_pin:` wi
 
 ## Credits & licence
 
-- The VBus interface board is based on the open-source **FatBeard** VBus design: <!-- TODO: add link to the FatBeard repository -->
+- The VBus interface board is based on the open-source **FatBeard** VBus design: [FatBeard/vbus-arduino-library (pcb)](https://github.com/FatBeard/vbus-arduino-library/tree/master/pcb)
 - ESPHome VBus component: <https://esphome.io/components/vbus/>
 - VBus packet definitions: [resol-vbus](https://github.com/danielwippermann/resol-vbus) by Daniel Wippermann
 
