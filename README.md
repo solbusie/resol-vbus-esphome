@@ -1,6 +1,6 @@
 # Resol VBus → Home Assistant with ESPHome
 
-Read your **Resol / DeltaSol solar thermal controller** or **fresh water station** into Home Assistant using an ESP32 and ESPHome. You can also read rebadged versions sold by Viessmann, Sonnenkraft, Oventrop, Ferroli, Roth, Joule, TechniQ Energy, Oranier and other brands.
+Read your **Resol / DeltaSol solar thermal controller** or **fresh water station** into Home Assistant using an ESP32 and ESPHome. You can also read rebadged versions sold by Viessmann, Sonnenkraft, Oventrop, Ferroli, Roth, Joule, TechniQ Energy, Oranier, De Dietrich (Diemasol), SOLEX, SOLTEX and other brands.
 
 This repository has ready-to-use ESPHome configs, wiring diagrams and notes collected from real installs.
 
@@ -44,16 +44,19 @@ Not sure what you have? **Look under the controller's terminal cover.** The inne
 | Resol DeltaSol **C**, **CS2**, **CS4** | C / CS2 / CS4 | `deltasol_c`, `deltasol_cs2`, `deltasol_cs4` | — | native: see ESPHome docs |
 | Resol DeltaSol **BS/2 HE**, Joule | BS/2 HE | `custom` | 0x4720 | [deltasol_bs2he_custom.yaml](configs/deltasol_bs2he_custom.yaml) ✅ tested |
 | Resol DeltaSol **M**, **Roth B/W Komfort** | M | `custom` | 0x7311 | [custom_template.yaml](configs/custom_template.yaml) |
-| **Oventrop Regtronic RQ-B** (Regumaq X-30 / XZ-30 fresh water stations) | RESOL-made, "S-Bus" | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| **Oventrop Regtronic RQ-B** (Regumaq X-30 / XZ-30 / X-45 fresh water stations) | RESOL-made, "S-Bus" | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Resol DeltaSol **Fresh**, **FriWa** fresh water stations | — | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Resol DeltaSol **SLL** | SLL | `custom` | 0x2271 | [deltasol_sll_custom.yaml](configs/deltasol_sll_custom.yaml) ✅ user config (by ipkryss) |
 | Resol **DeltaTherm HC mini** (1st gen, fw v1.01) | HC mini | `custom` | 0x1059 + 0x1140 | [deltatherm_hc_mini_custom.yaml](configs/deltatherm_hc_mini_custom.yaml) ✅ user config (by ipkryss) |
 | Resol **DeltaTherm FK**, **Oranier AquaControl III** (water-bearing wood stoves) | DeltaTherm FK | `custom` | 0x5611 | [custom_template.yaml](configs/custom_template.yaml) |
 | **Conergy DT5** | RESOL-made | `custom` | 0x3271 | [custom_template.yaml](configs/custom_template.yaml) |
-| Resol DeltaSol **BS/4** (older versions), **E**, **SL**, **MX**, **BX** | — | `custom`, unless the VERBOSE log shows a native address (e.g. 0x427B → `deltasol_bs_2009`) | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| **Sonnenkraft SKSC3 / SKSC3+ / SKSC3 HE**, **SKSR 1/2/3**, **STRG BX PLUS** | Resol-made | `custom`, unless the VERBOSE log shows a native address | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| Resol DeltaSol **Pool** / **Minipool** (pool heating) | — | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| Resol **DeltaTherm DH** (district heating stations), **DeltaTherm HIU / HIU mini** (heat interface units), **DeltaTherm HC / HT** | — | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
+| Resol DeltaSol **BS/4** (older versions), **A / AX**, **AL E HE**, **B**, **E**, **ES**, **SL**, **SLT**, **MX** / **MX Plus**, **BX** / **BX Plus** | — | `custom`, unless the VERBOSE log shows a native address (e.g. 0x427B → `deltasol_bs_2009`) | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Viessmann **Vitosolic 100 / 200** | Resol-made | usually `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Apricus / Thermann (Australia) | usually BS/4 or SLL | BS/4 V2: try `deltasol_bs_2009`; otherwise `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
-| Caleffi, Kingspan, Firebird, De Dietrich, Citrin Solar, Wagner, Kioto | various Resol | depends on model | — | check the label under the cover |
+| Caleffi, Kingspan, Firebird, De Dietrich (Diemasol), COSMO Multi, Citrin Solar, Wagner, Kioto, SOLEX, SOLTEX | various Resol | depends on model | — | check the label under the cover |
 
 **Not VBus, won't work:**
 - Technische Alternative (DL-Bus)
