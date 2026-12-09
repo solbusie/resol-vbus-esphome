@@ -60,6 +60,7 @@ Not sure what you have? **Look under the controller's terminal cover.** The inne
 
 **Not VBus, won't work:**
 - Technische Alternative (DL-Bus)
+- Solvis SolvisControl SC2 (no VBus)
 - Viessmann Vitodens boilers (Optolink)
 - newer PAW FC3.10 fresh water controllers (Modbus)
 
