@@ -1,0 +1,80 @@
+# RESOL DeltaSol M (also sold as Roth B/W Komfort)
+# ESPHome VBus custom sensor configuration
+#
+# Tested with:
+# - Wemos D1 mini (ESP8266)
+# - SolBus VBus-to-UART board (receive-only)
+# - GPIO4 / D2 (RX), 9600 baud, not inverted
+#   (On the SolBus board + ESP32 WROOM-32, use rx_pin: GPIO16 instead.)
+#
+# VBus message:
+# - 0x7311 -> 0x0010, command 0x0100
+#
+# Byte layout (RESOL VBus spec): temperatures are 16-bit, low byte first,
+# in 0.1 °C. S1 = x[0]/x[1], S2 = x[2]/x[3] ... S12 = x[22]/x[23].
+# Irradiance = x[24]/x[25] (W/m²). Relay 1-12 speed = x[44] ... x[55]
+# (one byte each, %).
+#
+# Verified:
+# - S1, S2, S3, S5: working on the contributor's controller
+#   (in his installation: collector flow, collector return, wood stove,
+#   domestic hot water)
+# Not verified:
+# - Other sensors, irradiance and relay speeds: not used in this install.
+#   Add them with the same pattern and check against the controller's display.
+#
+# Add your own ESPHome board, Wi-Fi, API and OTA configuration.
+#
+# Contributed by a SolBus customer. Thank you!
+
+uart:
+  id: vbus_uart
+  rx_pin: GPIO4
+  baud_rate: 9600
+
+vbus:
+  uart_id: vbus_uart
+
+sensor:
+  - platform: vbus
+    model: custom
+    source: 0x7311
+    dest: 0x0010
+    command: 0x0100
+    sensors:
+      - id: temp_s1
+        name: "DeltaSol M S1"
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        accuracy_decimals: 1
+        lambda: return (int16_t)((x[1] << 8) + x[0]) / 10.0;
+        filters:
+          - throttle: 30s
+      - id: temp_s2
+        name: "DeltaSol M S2"
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        accuracy_decimals: 1
+        lambda: return (int16_t)((x[3] << 8) + x[2]) / 10.0;
+        filters:
+          - throttle: 30s
+      - id: temp_s3
+        name: "DeltaSol M S3"
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        accuracy_decimals: 1
+        lambda: return (int16_t)((x[5] << 8) + x[4]) / 10.0;
+        filters:
+          - throttle: 30s
+      - id: temp_s5
+        name: "DeltaSol M S5"
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        accuracy_decimals: 1
+        lambda: return (int16_t)((x[9] << 8) + x[8]) / 10.0;
+        filters:
+          - throttle: 30s
