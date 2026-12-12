@@ -43,7 +43,7 @@ Not sure what you have? **Look under the controller's terminal cover.** The inne
 | Resol DeltaSol **BS/2**, COSMO BS/2 | BS/2 | `deltasol_bs2` | 0x4278 | native: see ESPHome docs |
 | Resol DeltaSol **C**, **CS2**, **CS4** | C / CS2 / CS4 | `deltasol_c`, `deltasol_cs2`, `deltasol_cs4` | — | native: see ESPHome docs |
 | Resol DeltaSol **BS/2 HE**, Joule | BS/2 HE | `custom` | 0x4720 | [deltasol_bs2he_custom.yaml](configs/deltasol_bs2he_custom.yaml) ✅ tested |
-| Resol DeltaSol **M**, **Roth B/W Komfort** | M | `custom` | 0x7311 | [custom_template.yaml](configs/custom_template.yaml) |
+| Resol DeltaSol **M**, **Roth B/W Komfort** | M | `custom` | 0x7311 | [deltasol_m_custom.yaml](configs/deltasol_m_custom.yaml) ✅ user config (by a SolBus customer) |
 | **Oventrop Regtronic RQ-B** (Regumaq X-30 / XZ-30 / X-45 fresh water stations) | RESOL-made, "S-Bus" | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Resol DeltaSol **Fresh**, **FriWa** fresh water stations | — | `custom` | from VERBOSE log | [custom_template.yaml](configs/custom_template.yaml) |
 | Resol DeltaSol **SLL** | SLL | `custom` | 0x2271 | [deltasol_sll_custom.yaml](configs/deltasol_sll_custom.yaml) ✅ user config (by ipkryss) |
@@ -152,7 +152,8 @@ Got a new controller working? Please open an issue or pull request with your con
 | [`deltasol_sll_custom.yaml`](configs/deltasol_sll_custom.yaml) | Resol DeltaSol SLL (source 0x2271): S1–S4 and R1 pump speed | custom, ✅ S1–S3 and R1 verified; S4 not verified (no sensor fitted). Contributed by [ipkryss](https://github.com/ipkryss) |
 | [`deltatherm_hc_mini_custom.yaml`](configs/deltatherm_hc_mini_custom.yaml) | Resol DeltaTherm HC mini heating controller (1st gen, fw v1.01): S1 flow, S2 outdoor, S3, R1–R3 states, flow setpoint and operating mode (Day / Night / Holiday / Summer) | custom, ✅ S1–S3, R2–R3, flow setpoint and Day/Night/Holiday modes verified; Summer mode from logs; R1 not verified (no pump on that relay). Contributed by [ipkryss](https://github.com/ipkryss) |
 | [`ahaon_v2_deltasol_bs2he.yaml`](configs/ahaon_v2_deltasol_bs2he.yaml) | All-in-one ESP32-C3 board (V2) on a BS/2 HE | ✅ **tested** |
-| [`custom_template.yaml`](configs/custom_template.yaml) | Anything else (DeltaSol M, Oventrop RQ-B, DeltaSol Fresh, BS/4…) | template: fill in your controller's values |
+| [`deltasol_m_custom.yaml`](configs/deltasol_m_custom.yaml) | Resol DeltaSol M / Roth B/W Komfort (source 0x7311): S1, S2, S3, S5, with the byte layout for S1–S12, irradiance and relays 1–12 in the comments | custom, ✅ S1, S2, S3, S5 verified (Wemos D1 mini). Contributed by a SolBus customer |
+| [`custom_template.yaml`](configs/custom_template.yaml) | Anything else (Oventrop RQ-B, DeltaSol Fresh, BS/4…) | template: fill in your controller's values |
 | [`secrets.yaml.example`](configs/secrets.yaml.example) | Wi-Fi secrets template | — |
 
 Only configs confirmed working on real hardware are included here. For other native models (BS Plus, BS 2009, BS/2, C, CS2, CS4), the [ESPHome VBus docs](https://esphome.io/components/vbus/) list the sensor names. Got a new controller working? Please share your config and it'll be added.
